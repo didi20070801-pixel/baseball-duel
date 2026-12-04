@@ -3,8 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="巔峰對決"><meta name="theme-color" content="#070c18">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#070c18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="巔峰對決">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.png">
 <title>巔峰對決：投打對決棒球</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -105,8 +111,8 @@ body.touch #swingBtn:active{transform:scale(.94);filter:brightness(1.15)}
 
 /* ===== 行動裝置：安全區、動態視窗高度、觸控熱區 ===== */
 html,body{height:100%;height:100dvh;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-button{touch-action:manipulation}
-#controls{padding-bottom:max(8px,env(safe-area-inset-bottom));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+button,.opt,.go{touch-action:manipulation}
+#controls{padding-bottom:calc(8px + env(safe-area-inset-bottom));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
 body.touch .grp button small,body.touch #toolbar button small,body.touch #tac button small{display:none}
 body.touch .grp button,body.touch #toolbar button,body.touch #tac button{min-height:44px;padding:6px 12px}
 body.touch input,body.touch select,body.touch textarea{font-size:16px}
@@ -3747,9 +3753,16 @@ try{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getC
   g.save();g.translate(90,98);g.rotate(Math.PI/4);g.strokeStyle='#f5c518';g.lineWidth=9;g.strokeRect(-42,-42,84,84);g.restore();
   g.fillStyle='#f7f7f2';g.beginPath();g.arc(90,98,24,0,7);g.fill();g.strokeStyle='#d7263d';g.lineWidth=3;g.beginPath();g.arc(70,98,20,-.9,.9);g.stroke();g.beginPath();g.arc(110,98,20,Math.PI-.9,Math.PI+.9);g.stroke();
   g.fillStyle='#f5c518';g.font='900 26px sans-serif';g.textAlign='center';g.fillText('巔峰對決',90,40);
-  const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l);}catch(e){}
+  /* 只有同目錄沒有 icon.png 時才用畫布產生的備用圖示 */const im=new Image();im.onerror=()=>{const l=document.querySelector('link[rel="apple-touch-icon"]')||document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');if(!l.parentNode)document.head.appendChild(l);};im.src='./icon.png';}catch(e){}
 resize();showMenu(false);updateControls();requestAnimationFrame(loop);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{BGdirty.catcher=BGdirty.wide=BGdirty.replayL=BGdirty.replayR=true;});
+
+/* PWA：註冊 Service Worker（離線遊玩）。直接開檔案（file://）時瀏覽器不支援，會安靜略過 */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
